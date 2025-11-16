@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aplikasi Servis Sepeda Motor SMK</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        .card-shadow {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .btn-transition {
+            transition: all 0.3s ease;
+        }
+        .btn-transition:hover {
+            transform: translateY(-2px);
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .gear-icon {
+            animation: rotate 10s linear infinite;
+        }
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+        }
+        .print-only { display: none; }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="bg-gray-100 min-h-full"><!-- Header -->
+  <header class="bg-gradient-to-r from-gray-800 to-gray-900 text-white shadow-lg">
+   <div class="container mx-auto px-4 py-6">
+    <div class="flex items-center justify-center space-x-4">
+     <div class="gear-icon">
+      <svg class="w-10 h-10 text-orange-400" fill="currentColor" viewbox="0 0 24 24"><path d="M12 15.5A3.5 3.5 0 0 1 8.5 12A3.5 3.5 0 0 1 12 8.5a3.5 3.5 0 0 1 3.5 3.5a3.5 3.5 0 0 1-3.5 3.5m7.43-2.53c.04-.32.07-.64.07-.97c0-.33-.03-.66-.07-1l2.11-1.63c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.31-.61-.22l-2.49 1c-.52-.39-1.06-.73-1.69-.98l-.37-2.65A.506.506 0 0 0 14 2h-4c-.25 0-.46.18-.5.42l-.37 2.65c-.63.25-1.17.59-1.69.98l-2.49-1c-.22-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64L4.57 11c-.04.34-.07.67-.07 1c0 .33.03.65.07.97l-2.11 1.66c-.19.15-.25.42-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1.01c.52.4 1.06.74 1.69.99l.37 2.65c.04.24.25.42.5.42h4c.25 0 .46-.18.5-.42l.37-2.65c.63-.26 1.17-.59 1.69-.99l2.49 1.01c.22.08.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.66Z" />
+      </svg>
+     </div>
+     <div class="text-center">
+      <h1 class="text-2xl md:text-3xl font-bold">Aplikasi Servis Sepeda Motor</h1>
+      <p class="text-blue-300 text-sm md:text-base">SMK N 8 Purworejo - Teknik Sepeda Motor</p>
+      <p class="text-blue-200 text-xs md:text-sm mt-1">Bajangrejo, Banyuurip, Purworejo</p>
+     </div>
+     <div>
+      <svg class="w-10 h-10 text-blue-400" fill="currentColor" viewbox="0 0 24 24"><path d="M5,11H7V13H5V11M11,5H13V7H11V5M11,11H13V13H11V11M11,17H13V19H11V17M17,11H19V13H17V11M12,2L13.09,8.26L22,9L13.09,9.74L12,16L10.91,9.74L2,9L10.91,8.26L12,2Z" />
+      </svg>
+     </div>
+    </div>
+   </div>
+  </header>
+  <main class="container mx-auto px-4 py-8"><!-- Navigation Tabs -->
+   <div class="mb-8 no-print">
+    <div class="flex flex-wrap justify-center space-x-2 bg-white rounded-lg p-2 card-shadow"><button onclick="showTab('form')" id="tab-form" class="tab-btn px-4 py-2 rounded-md font-medium btn-transition bg-blue-600 text-white"> 📝 Form Servis </button> <button onclick="showTab('history')" id="tab-history" class="tab-btn px-4 py-2 rounded-md font-medium btn-transition text-gray-600 hover:bg-gray-100"> 📋 Riwayat Servis </button>
+    </div>
+   </div><!-- Form Servis Tab -->
+   <div id="form-tab" class="tab-content fade-in">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8"><!-- Form Input -->
+     <div class="bg-white rounded-lg p-6 card-shadow">
+      <h2 class="text-xl font-semibold text-gray-800 mb-6 flex items-center"><span class="text-2xl mr-2">🧾</span> Data Servis Motor</h2>
+      <form id="serviceForm" class="space-y-4">
+       <div><label for="customerName" class="block text-sm font-medium text-gray-700 mb-1">Nama Pelanggan</label> <input type="text" id="customerName" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+       </div>
+       <div><label for="plateNumber" class="block text-sm font-medium text-gray-700 mb-1">Nomor Plat Kendaraan</label> <input type="text" id="plateNumber" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="R 1234 AB" required>
+       </div>
+       <div><label for="motorType" class="block text-sm font-medium text-gray-700 mb-1">Jenis Motor</label> <select id="motorType" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required> <option value="">Pilih Jenis Motor</option> <option value="matic">Matic</option> <option value="bebek">Bebek</option> <option value="sport">Sport</option> </select>
+       </div>
+       <div><label for="complaint" class="block text-sm font-medium text-gray-700 mb-1">Keluhan / Gejala Kerusakan</label> <textarea id="complaint" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Deskripsikan keluhan atau gejala kerusakan..." required></textarea>
+       </div>
+       <div><label for="serviceDate" class="block text-sm font-medium text-gray-700 mb-1">Tanggal Servis</label> <input type="date" id="serviceDate" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+       </div>
+       <div><label for="mechanicName" class="block text-sm font-medium text-gray-700 mb-1">Nama Mekanik / Siswa</label> <input type="text" id="mechanicName" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+       </div>
+      </form>
+     </div><!-- Checklist Pemeriksaan -->
+     <div class="bg-white rounded-lg p-6 card-shadow">
+      <h2 class="text-xl font-semibold text-gray-800 mb-6 flex items-center"><span class="text-2xl mr-2">⚙️</span> Checklist Pemeriksaan</h2>
+      <div class="space-y-3"><label class="flex items-center space-x-3 cursor-pointer hover:bg-gray-50 p-2 rounded"> <input type="checkbox" id="oilChange" class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"> <span class="text-gray-700">Ganti oli mesin</span> <input type="number" id="oilPrice" placeholder="Harga" class="ml-auto w-20 px-2 py-1 text-sm border rounded" min="0" step="1000"> </label> <label class="flex items-center space-x-3 cursor-pointer hover:bg-gray-50 p-2 rounded"> <input type="checkbox" id="sparkPlug" class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"> <span class="text-gray-700">Periksa busi</span> <input type="number" id="sparkPlugPrice" placeholder="Harga" class="ml-auto w-20 px-2 py-1 text-sm border rounded" min="0" step="1000"> </label> <label class="flex items-center space-x-3 cursor-pointer hover:bg-gray-50 p-2 rounded"> <input type="checkbox" id="chain" class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"> <span class="text-gray-700">Periksa rantai / v-belt</span> <input type="number" id="chainPrice" placeholder="Harga" class="ml-auto w-20 px-2 py-1 text-sm border rounded" min="0" step="1000"> </label> <label class="flex items-center space-x-3 cursor-pointer hover:bg-gray-50 p-2 rounded"> <input type="checkbox" id="brake" class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"> <span class="text-gray-700">Cek rem depan &amp; belakang</span> <input type="number" id="brakePrice" placeholder="Harga" class="ml-auto w-20 px-2 py-1 text-sm border rounded" min="0" step="1000"> </label> <label class="flex items-center space-x-3 cursor-pointer hover:bg-gray-50 p-2 rounded"> <input type="checkbox" id="tire" class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"> <span class="text-gray-700">Periksa tekanan ban</span> <input type="number" id="tirePrice" placeholder="Harga" class="ml-auto w-20 px-2 py-1 text-sm border rounded" min="0" step="1000"> </label> <label class="flex items-center space-x-3 cursor-pointer hover:bg-gray-50 p-2 rounded"> <input type="checkbox" id="battery" class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"> <span class="text-gray-700">Periksa aki dan kelistrikan</span> <input type="number" id="batteryPrice" placeholder="Harga" class="ml-auto w-20 px-2 py-1 text-sm border rounded" min="0" step="1000"> </label>
+      </div>
+      <div class="mt-6 bg-blue-50 p-4 rounded-lg">
+       <h3 class="font-semibold text-gray-800 mb-3">💼 Biaya Jasa Servis</h3>
+       <div class="flex items-center justify-between"><span class="text-gray-700">Biaya Jasa Mekanik</span> <input type="number" id="serviceCharge" placeholder="0" class="w-24 px-2 py-1 text-sm border rounded" min="0" step="5000" value="25000">
+       </div>
+      </div>
+      <div class="mt-6"><label for="additionalNotes" class="block text-sm font-medium text-gray-700 mb-1">Catatan Tambahan</label> <textarea id="additionalNotes" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Catatan khusus atau rekomendasi..."></textarea>
+      </div>
+     </div>
+    </div><!-- Total Biaya -->
+    <div class="mt-8 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-lg p-6 card-shadow">
+     <div class="flex justify-between items-center">
+      <h3 class="text-xl font-semibold">💰 Total Biaya Servis</h3>
+      <div class="text-3xl font-bold" id="totalCost">
+       Rp 0
+      </div>
+     </div>
+    </div><!-- Action Buttons -->
+    <div class="mt-8 flex flex-wrap gap-4 justify-center no-print"><button onclick="saveService()" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-medium btn-transition flex items-center space-x-2"> <span>💾</span> <span>Simpan Servis</span> </button> <button onclick="downloadPDF()" class="bg-orange-600 hover:bg-orange-700 text-white px-6 py-3 rounded-lg font-medium btn-transition flex items-center space-x-2"> <span>📄</span> <span>Download PDF</span> </button> <button onclick="exportToCSV()" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-lg font-medium btn-transition flex items-center space-x-2"> <span>📤</span> <span>Export CSV</span> </button> <button onclick="clearForm()" class="bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 rounded-lg font-medium btn-transition flex items-center space-x-2"> <span>🗑️</span> <span>Reset Form</span> </button>
+    </div>
+   </div><!-- Riwayat Servis Tab -->
+   <div id="history-tab" class="tab-content hidden">
+    <div class="bg-white rounded-lg p-6 card-shadow">
+     <h2 class="text-xl font-semibold text-gray-800 mb-6 flex items-center"><span class="text-2xl mr-2">📋</span> Riwayat Servis Motor</h2>
+     <div class="overflow-x-auto">
+      <table class="w-full table-auto">
+       <thead class="bg-gray-50">
+        <tr>
+         <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">No</th>
+         <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">Tanggal</th>
+         <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">Pelanggan</th>
+         <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">Plat</th>
+         <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">Jenis Motor</th>
+         <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">Mekanik</th>
+         <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">Total</th>
+         <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">Aksi</th>
+        </tr>
+       </thead>
+       <tbody id="historyTableBody" class="divide-y divide-gray-200">
+        <tr>
+         <td colspan="8" class="px-4 py-8 text-center text-gray-500">Belum ada data servis. Silakan tambah servis baru di tab Form Servis.</td>
+        </tr>
+       </tbody>
+      </table>
+     </div>
+    </div>
+   </div>
+  </main><!-- Footer -->
+  <footer class="bg-gray-800 text-white py-4 mt-12 no-print">
+   <div class="container mx-auto px-4 text-center">
+    <p class="text-sm font-semibold">SMK N 8 Purworejo - Teknik Sepeda Motor</p>
+    <p class="text-xs text-gray-400 mt-1">Bajangrejo, Banyuurip, Purworejo</p>
+    <p class="text-xs text-gray-400 mt-2">© 2024 Dibuat oleh Siswa SMK Teknik Sepeda Motor</p>
+   </div>
+  </footer><!-- Print Template -->
+  <div id="printTemplate" class="print-only">
+   <div class="max-w-4xl mx-auto p-8">
+    <div class="text-center mb-8">
+     <h1 class="text-2xl font-bold">NOTA SERVIS SEPEDA MOTOR</h1>
+     <p class="text-lg">SMK N 8 Purworejo - Teknik Sepeda Motor</p>
+     <p class="text-sm text-gray-600">Bajangrejo, Banyuurip, Purworejo</p>
+     <hr class="my-4">
+    </div>
+    <div id="printContent"></div>
+   </div>
+  </div>
+  <script>
+        let serviceHistory = JSON.parse(localStorage.getItem('serviceHistory')) || [];
+        let editingIndex = -1;
+
+        // Set tanggal hari ini sebagai default
+        document.getElementById('serviceDate').value = new Date().toISOString().split('T')[0];
+
+        // Tab functionality
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+            });
+            
+            // Remove active class from all tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white');
+                btn.classList.add('text-gray-600', 'hover:bg-gray-100');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName + '-tab').classList.remove('hidden');
+            
+            // Add active class to selected tab button
+            document.getElementById('tab-' + tabName).classList.add('bg-blue-600', 'text-white');
+            document.getElementById('tab-' + tabName).classList.remove('text-gray-600', 'hover:bg-gray-100');
+            
+            if (tabName === 'history') {
+                loadHistory();
+            }
+        }
+
+        // Calculate total cost
+        function calculateTotal() {
+            let total = 0;
+            const priceInputs = ['oilPrice', 'sparkPlugPrice', 'chainPrice', 'brakePrice', 'tirePrice', 'batteryPrice'];
+            const checkboxes = ['oilChange', 'sparkPlug', 'chain', 'brake', 'tire', 'battery'];
+            
+            // Hitung biaya sparepart dan layanan
+            priceInputs.forEach((priceId, index) => {
+                const checkbox = document.getElementById(checkboxes[index]);
+                const priceInput = document.getElementById(priceId);
+                
+                if (checkbox.checked && priceInput.value) {
+                    total += parseInt(priceInput.value) || 0;
+                }
+            });
+            
+            // Tambahkan biaya jasa servis
+            const serviceCharge = parseInt(document.getElementById('serviceCharge').value) || 0;
+            total += serviceCharge;
+            
+            document.getElementById('totalCost').textContent = 'Rp ' + total.toLocaleString('id-ID');
+        }
+
+        // Add event listeners for price calculation
+        document.addEventListener('DOMContentLoaded', function() {
+            const priceInputs = document.querySelectorAll('input[type="number"]');
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+            
+            [...priceInputs, ...checkboxes].forEach(input => {
+                input.addEventListener('change', calculateTotal);
+                input.addEventListener('input', calculateTotal);
+            });
+            
+            // Initial calculation
+            calculateTotal();
+        });
+
+        // Save service
+        function saveService() {
+            const form = document.getElementById('serviceForm');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            const serviceData = {
+                id: editingIndex >= 0 ? serviceHistory[editingIndex].id : Date.now(),
+                customerName: document.getElementById('customerName').value,
+                plateNumber: document.getElementById('plateNumber').value,
+                motorType: document.getElementById('motorType').value,
+                complaint: document.getElementById('complaint').value,
+                serviceDate: document.getElementById('serviceDate').value,
+                mechanicName: document.getElementById('mechanicName').value,
+                services: {
+                    oilChange: document.getElementById('oilChange').checked,
+                    sparkPlug: document.getElementById('sparkPlug').checked,
+                    chain: document.getElementById('chain').checked,
+                    brake: document.getElementById('brake').checked,
+                    tire: document.getElementById('tire').checked,
+                    battery: document.getElementById('battery').checked
+                },
+                prices: {
+                    oil: parseInt(document.getElementById('oilPrice').value) || 0,
+                    sparkPlug: parseInt(document.getElementById('sparkPlugPrice').value) || 0,
+                    chain: parseInt(document.getElementById('chainPrice').value) || 0,
+                    brake: parseInt(document.getElementById('brakePrice').value) || 0,
+                    tire: parseInt(document.getElementById('tirePrice').value) || 0,
+                    battery: parseInt(document.getElementById('batteryPrice').value) || 0
+                },
+                additionalNotes: document.getElementById('additionalNotes').value,
+                serviceCharge: parseInt(document.getElementById('serviceCharge').value) || 0,
+                totalCost: calculateTotalValue()
+            };
+
+            if (editingIndex >= 0) {
+                serviceHistory[editingIndex] = serviceData;
+                editingIndex = -1;
+            } else {
+                serviceHistory.push(serviceData);
+            }
+
+            localStorage.setItem('serviceHistory', JSON.stringify(serviceHistory));
+            
+            // Show success message
+            showNotification('Data servis berhasil disimpan!', 'success');
+            clearForm();
+        }
+
+        function calculateTotalValue() {
+            let total = 0;
+            const prices = ['oilPrice', 'sparkPlugPrice', 'chainPrice', 'brakePrice', 'tirePrice', 'batteryPrice'];
+            const checkboxes = ['oilChange', 'sparkPlug', 'chain', 'brake', 'tire', 'battery'];
+            
+            // Hitung biaya sparepart dan layanan
+            prices.forEach((priceId, index) => {
+                const checkbox = document.getElementById(checkboxes[index]);
+                const priceInput = document.getElementById(priceId);
+                
+                if (checkbox.checked && priceInput.value) {
+                    total += parseInt(priceInput.value) || 0;
+                }
+            });
+            
+            // Tambahkan biaya jasa servis
+            const serviceCharge = parseInt(document.getElementById('serviceCharge').value) || 0;
+            total += serviceCharge;
+            
+            return total;
+        }
+
+        // Clear form
+        function clearForm() {
+            document.getElementById('serviceForm').reset();
+            document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+            document.querySelectorAll('input[type="number"]').forEach(input => {
+                if (input.id === 'serviceCharge') {
+                    input.value = '25000'; // Reset ke nilai default
+                } else {
+                    input.value = '';
+                }
+            });
+            document.getElementById('additionalNotes').value = '';
+            document.getElementById('serviceDate').value = new Date().toISOString().split('T')[0];
+            calculateTotal();
+            editingIndex = -1;
+        }
+
+        // Download PDF
+        function downloadPDF() {
+            const form = document.getElementById('serviceForm');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            // Show loading notification
+            showNotification('Sedang membuat PDF...', 'info');
+
+            // Create PDF content
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Header
+            doc.setFontSize(18);
+            doc.setFont(undefined, 'bold');
+            doc.text('NOTA SERVIS SEPEDA MOTOR', 105, 20, { align: 'center' });
+            
+            doc.setFontSize(12);
+            doc.setFont(undefined, 'normal');
+            doc.text('SMK N 8 Purworejo - Teknik Sepeda Motor', 105, 30, { align: 'center' });
+            
+            doc.setFontSize(10);
+            doc.text('Bajangrejo, Banyuurip, Purworejo', 105, 37, { align: 'center' });
+            
+            // Line separator
+            doc.line(20, 42, 190, 42);
+            
+            // Customer info
+            let yPos = 55;
+            doc.setFont(undefined, 'bold');
+            doc.text('Data Pelanggan:', 20, yPos);
+            
+            doc.setFont(undefined, 'normal');
+            yPos += 10;
+            doc.text(`Nama: ${document.getElementById('customerName').value}`, 20, yPos);
+            yPos += 7;
+            doc.text(`Plat: ${document.getElementById('plateNumber').value}`, 20, yPos);
+            yPos += 7;
+            doc.text(`Jenis Motor: ${document.getElementById('motorType').value}`, 20, yPos);
+            yPos += 7;
+            doc.text(`Tanggal: ${new Date(document.getElementById('serviceDate').value).toLocaleDateString('id-ID')}`, 20, yPos);
+            yPos += 7;
+            doc.text(`Mekanik: ${document.getElementById('mechanicName').value}`, 20, yPos);
+            
+            // Complaint
+            yPos += 15;
+            doc.setFont(undefined, 'bold');
+            doc.text('Keluhan:', 20, yPos);
+            doc.setFont(undefined, 'normal');
+            yPos += 7;
+            const complaint = document.getElementById('complaint').value;
+            const splitComplaint = doc.splitTextToSize(complaint, 170);
+            doc.text(splitComplaint, 20, yPos);
+            yPos += splitComplaint.length * 7;
+            
+            // Services
+            yPos += 10;
+            doc.setFont(undefined, 'bold');
+            doc.text('Layanan yang Dilakukan:', 20, yPos);
+            yPos += 10;
+            
+            // Table header
+            doc.setFont(undefined, 'bold');
+            doc.text('Layanan', 20, yPos);
+            doc.text('Harga', 150, yPos);
+            yPos += 5;
+            doc.line(20, yPos, 190, yPos);
+            yPos += 5;
+            
+            // Services list
+            doc.setFont(undefined, 'normal');
+            const services = [
+                {id: 'oilChange', name: 'Ganti oli mesin', priceId: 'oilPrice'},
+                {id: 'sparkPlug', name: 'Periksa busi', priceId: 'sparkPlugPrice'},
+                {id: 'chain', name: 'Periksa rantai / v-belt', priceId: 'chainPrice'},
+                {id: 'brake', name: 'Cek rem depan & belakang', priceId: 'brakePrice'},
+                {id: 'tire', name: 'Periksa tekanan ban', priceId: 'tirePrice'},
+                {id: 'battery', name: 'Periksa aki dan kelistrikan', priceId: 'batteryPrice'}
+            ];
+            
+            let subtotal = 0;
+            services.forEach(service => {
+                if (document.getElementById(service.id).checked) {
+                    const price = parseInt(document.getElementById(service.priceId).value) || 0;
+                    subtotal += price;
+                    doc.text(service.name, 20, yPos);
+                    doc.text(`Rp ${price.toLocaleString('id-ID')}`, 150, yPos);
+                    yPos += 7;
+                }
+            });
+            
+            // Service charge
+            const serviceCharge = parseInt(document.getElementById('serviceCharge').value) || 0;
+            if (serviceCharge > 0) {
+                doc.text('Biaya Jasa Mekanik', 20, yPos);
+                doc.text(`Rp ${serviceCharge.toLocaleString('id-ID')}`, 150, yPos);
+                yPos += 7;
+            }
+            
+            // Total
+            yPos += 5;
+            doc.line(20, yPos, 190, yPos);
+            yPos += 7;
+            doc.setFont(undefined, 'bold');
+            const total = subtotal + serviceCharge;
+            doc.text('TOTAL', 20, yPos);
+            doc.text(`Rp ${total.toLocaleString('id-ID')}`, 150, yPos);
+            
+            // Additional notes
+            const notes = document.getElementById('additionalNotes').value;
+            if (notes) {
+                yPos += 15;
+                doc.setFont(undefined, 'bold');
+                doc.text('Catatan Tambahan:', 20, yPos);
+                doc.setFont(undefined, 'normal');
+                yPos += 7;
+                const splitNotes = doc.splitTextToSize(notes, 170);
+                doc.text(splitNotes, 20, yPos);
+            }
+            
+            // Footer
+            yPos = 270;
+            doc.setFont(undefined, 'normal');
+            doc.text('Terima kasih atas kepercayaan Anda!', 105, yPos, { align: 'center' });
+            doc.setFontSize(10);
+            doc.text('SMK N 8 Purworejo - Teknik Sepeda Motor', 105, yPos + 7, { align: 'center' });
+            doc.setFontSize(9);
+            doc.text('Bajangrejo, Banyuurip, Purworejo', 105, yPos + 13, { align: 'center' });
+            
+            // Save PDF
+            const fileName = `Nota_Servis_${document.getElementById('plateNumber').value.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.pdf`;
+            doc.save(fileName);
+            
+            showNotification('PDF berhasil didownload!', 'success');
+        }
+
+        function generatePrintContent() {
+            const services = [];
+            const checkboxes = [
+                {id: 'oilChange', name: 'Ganti oli mesin', priceId: 'oilPrice'},
+                {id: 'sparkPlug', name: 'Periksa busi', priceId: 'sparkPlugPrice'},
+                {id: 'chain', name: 'Periksa rantai / v-belt', priceId: 'chainPrice'},
+                {id: 'brake', name: 'Cek rem depan & belakang', priceId: 'brakePrice'},
+                {id: 'tire', name: 'Periksa tekanan ban', priceId: 'tirePrice'},
+                {id: 'battery', name: 'Periksa aki dan kelistrikan', priceId: 'batteryPrice'}
+            ];
+
+            checkboxes.forEach(service => {
+                if (document.getElementById(service.id).checked) {
+                    const price = parseInt(document.getElementById(service.priceId).value) || 0;
+                    services.push({name: service.name, price: price});
+                }
+            });
+
+            let serviceList = services.map(s => 
+                `<tr><td class="border px-4 py-2">${s.name}</td><td class="border px-4 py-2 text-right">Rp ${s.price.toLocaleString('id-ID')}</td></tr>`
+            ).join('');
+
+            return `
+                <div class="mb-6">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <p><strong>Nama Pelanggan:</strong> ${document.getElementById('customerName').value}</p>
+                            <p><strong>Nomor Plat:</strong> ${document.getElementById('plateNumber').value}</p>
+                            <p><strong>Jenis Motor:</strong> ${document.getElementById('motorType').value}</p>
+                        </div>
+                        <div>
+                            <p><strong>Tanggal Servis:</strong> ${new Date(document.getElementById('serviceDate').value).toLocaleDateString('id-ID')}</p>
+                            <p><strong>Mekanik:</strong> ${document.getElementById('mechanicName').value}</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-6">
+                    <p><strong>Keluhan:</strong></p>
+                    <p class="border p-2 bg-gray-50">${document.getElementById('complaint').value}</p>
+                </div>
+                
+                <div class="mb-6">
+                    <h3 class="font-bold mb-2">Layanan yang Dilakukan:</h3>
+                    <table class="w-full border-collapse border">
+                        <thead>
+                            <tr class="bg-gray-100">
+                                <th class="border px-4 py-2 text-left">Layanan</th>
+                                <th class="border px-4 py-2 text-right">Harga</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${serviceList}
+                            <tr class="font-bold bg-gray-100">
+                                <td class="border px-4 py-2">TOTAL</td>
+                                <td class="border px-4 py-2 text-right">Rp ${calculateTotalValue().toLocaleString('id-ID')}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                ${document.getElementById('additionalNotes').value ? 
+                    `<div class="mb-6">
+                        <p><strong>Catatan Tambahan:</strong></p>
+                        <p class="border p-2 bg-gray-50">${document.getElementById('additionalNotes').value}</p>
+                    </div>` : ''
+                }
+                
+                <div class="mt-8 text-center">
+                    <p>Terima kasih atas kepercayaan Anda!</p>
+                    <p class="text-sm text-gray-600 mt-2">SMK N 8 Purworejo - Teknik Sepeda Motor</p>
+                    <p class="text-xs text-gray-500">Bajangrejo, Banyuurip, Purworejo</p>
+                </div>
+            `;
+        }
+
+        // Export to CSV
+        function exportToCSV() {
+            if (serviceHistory.length === 0) {
+                showNotification('Tidak ada data untuk diekspor!', 'error');
+                return;
+            }
+
+            const headers = ['Tanggal', 'Nama Pelanggan', 'Plat', 'Jenis Motor', 'Keluhan', 'Mekanik', 'Total Biaya', 'Catatan'];
+            const csvContent = [
+                headers.join(','),
+                ...serviceHistory.map(service => [
+                    service.serviceDate,
+                    `"${service.customerName}"`,
+                    service.plateNumber,
+                    service.motorType,
+                    `"${service.complaint}"`,
+                    `"${service.mechanicName}"`,
+                    service.totalCost,
+                    `"${service.additionalNotes || ''}"`
+                ].join(','))
+            ].join('\n');
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `riwayat_servis_${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showNotification('Data berhasil diekspor ke CSV!', 'success');
+        }
+
+        // Load history
+        function loadHistory() {
+            const tbody = document.getElementById('historyTableBody');
+            
+            if (serviceHistory.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="px-4 py-8 text-center text-gray-500">
+                            Belum ada data servis. Silakan tambah servis baru di tab Form Servis.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = serviceHistory.map((service, index) => `
+                <tr class="hover:bg-gray-50">
+                    <td class="px-4 py-3 text-sm">${index + 1}</td>
+                    <td class="px-4 py-3 text-sm">${new Date(service.serviceDate).toLocaleDateString('id-ID')}</td>
+                    <td class="px-4 py-3 text-sm font-medium">${service.customerName}</td>
+                    <td class="px-4 py-3 text-sm">${service.plateNumber}</td>
+                    <td class="px-4 py-3 text-sm">${service.motorType}</td>
+                    <td class="px-4 py-3 text-sm">${service.mechanicName}</td>
+                    <td class="px-4 py-3 text-sm font-medium text-green-600">Rp ${service.totalCost.toLocaleString('id-ID')}</td>
+                    <td class="px-4 py-3 text-sm">
+                        <button onclick="editService(${index})" class="text-blue-600 hover:text-blue-800 mr-2">✏️ Edit</button>
+                        <button onclick="deleteService(${index})" class="text-red-600 hover:text-red-800">🗑️ Hapus</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Edit service
+        function editService(index) {
+            const service = serviceHistory[index];
+            editingIndex = index;
+            
+            // Fill form with service data
+            document.getElementById('customerName').value = service.customerName;
+            document.getElementById('plateNumber').value = service.plateNumber;
+            document.getElementById('motorType').value = service.motorType;
+            document.getElementById('complaint').value = service.complaint;
+            document.getElementById('serviceDate').value = service.serviceDate;
+            document.getElementById('mechanicName').value = service.mechanicName;
+            document.getElementById('additionalNotes').value = service.additionalNotes || '';
+            
+            // Set checkboxes and prices
+            Object.keys(service.services).forEach(key => {
+                const checkbox = document.getElementById(key);
+                if (checkbox) checkbox.checked = service.services[key];
+            });
+            
+            document.getElementById('oilPrice').value = service.prices.oil || '';
+            document.getElementById('sparkPlugPrice').value = service.prices.sparkPlug || '';
+            document.getElementById('chainPrice').value = service.prices.chain || '';
+            document.getElementById('brakePrice').value = service.prices.brake || '';
+            document.getElementById('tirePrice').value = service.prices.tire || '';
+            document.getElementById('batteryPrice').value = service.prices.battery || '';
+            document.getElementById('serviceCharge').value = service.serviceCharge || 25000;
+            
+            calculateTotal();
+            showTab('form');
+            showNotification('Data dimuat untuk diedit. Silakan ubah dan simpan kembali.', 'info');
+        }
+
+        // Delete service
+        function deleteService(index) {
+            if (confirm('Apakah Anda yakin ingin menghapus data servis ini?')) {
+                serviceHistory.splice(index, 1);
+                localStorage.setItem('serviceHistory', JSON.stringify(serviceHistory));
+                loadHistory();
+                showNotification('Data servis berhasil dihapus!', 'success');
+            }
+        }
+
+        // Show notification
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 z-50 px-6 py-3 rounded-lg text-white font-medium shadow-lg transform transition-all duration-300 ${
+                type === 'success' ? 'bg-green-500' : 
+                type === 'error' ? 'bg-red-500' : 
+                type === 'info' ? 'bg-blue-500' : 'bg-gray-500'
+            }`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            // Animate in
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 100);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+
+        // Initialize
+        calculateTotal();
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99bd291606a151fc',t:'MTc2MjY4OTczOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
